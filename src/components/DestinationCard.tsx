@@ -2,6 +2,7 @@ import type { BusArrivalResponse, BusService } from "../../shared/lta-types";
 import type { Destination, RouteOption } from "../config/destinations";
 import { isServiceHoliday } from "../config/holidays";
 import { NEARBY_STOPS } from "../config/stops";
+import { crowdHint } from "../lib/crowding";
 import { clockTimeIn, minutesUntil } from "../lib/time";
 import { ArrivalBadge } from "./ArrivalBadge";
 import { ServiceNo } from "./ServiceNo";
@@ -63,6 +64,10 @@ function resolve(
   return { option, service, nextMins, catchableMins, walkMins, leave };
 }
 
+function CrowdLine({ hint }: { hint: string | null }) {
+  return hint ? <span className="crowd-hint option-crowd">{hint}</span> : null;
+}
+
 export function DestinationCard({
   destination,
   data,
@@ -114,6 +119,15 @@ export function DestinationCard({
                     <span className="option-leave">{` · ${umbrella ? "☔" : "🚶"} ${leave}`}</span>
                   )}
                 </span>
+              )}
+              {service && (
+                <CrowdLine
+                  hint={crowdHint(
+                    [service.NextBus, service.NextBus2, service.NextBus3],
+                    now,
+                    walkMins,
+                  )}
+                />
               )}
             </div>
           </div>

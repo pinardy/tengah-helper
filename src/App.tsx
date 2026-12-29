@@ -3,7 +3,12 @@ import { AroundScreen } from "./screens/AroundScreen";
 import { DestinationsScreen } from "./screens/DestinationsScreen";
 import { GoingHomeScreen } from "./screens/GoingHomeScreen";
 import { HomeScreen } from "./screens/HomeScreen";
+import { useAirQuality } from "./hooks/useAirQuality";
+import { AlertsContext, useArrivalAlerts } from "./hooks/useArrivalAlerts";
+import { umbrellaOutlook, useDayForecast } from "./hooks/useDayForecast";
 import { useForecast } from "./hooks/useForecast";
+import { useLightning } from "./hooks/useLightning";
+import { useNow } from "./hooks/useNow";
 import { useRain } from "./hooks/useRain";
 import { useTheme } from "./hooks/useTheme";
 import { useTrafficIncidents } from "./hooks/useTrafficIncidents";
@@ -25,10 +30,22 @@ export default function App() {
   const forecast = useForecast();
   const trainAlert = useTrainAlerts();
   const incidents = useTrafficIncidents();
+  const air = useAirQuality();
+  const lightning = useLightning();
+  const wetPeriods = useDayForecast();
+  const alerts = useArrivalAlerts();
+  const now = useNow(60_000);
+  const outlook = umbrellaOutlook(wetPeriods, now);
   const { mode: themeMode, cycle: cycleTheme } = useTheme();
 
-  // One weather pill: rain now takes priority over a rain-soon forecast.
-  const weather = rain?.raining
+  // One weather pill: lightning nearby beats rain now, which beats a
+  // rain-soon forecast.
+  const weather = lightning
+    ? {
+        label: "⚡ Lightning",
+        title: `${lightning.strikes} strike${lightning.strikes === 1 ? "" : "s"} within 8 km in the last 20 min (nearest ${lightning.nearestKm.toFixed(1)} km) — stay under shelter`,
+      }
+    : rain?.raining
     ? { label: "🌧️ Raining", title: `${rain.mm} mm in the last 5 min at ${rain.station}` }
     : forecast?.willRain
       ? { label: "🌦️ Rain likely", title: `${forecast.forecast} near ${forecast.area} (next 2h)` }
@@ -53,6 +70,16 @@ export default function App() {
         <h1>Tengah Helper</h1>
         <span className="app-sub">Parc Meadow</span>
         <div className="header-actions">
+          {air?.hazy && (
+            <span
+              className="rain-pill haze-pill"
+              title={`${air.label} air (west): 24h PSI ${air.psi}${
+                air.pm25 !== null ? `, 1h PM2.5 ${air.pm25}` : ""
+              }. ${air.advice}`}
+            >
+              😷 PSI {air.psi}
+            </span>
+          )}
           {weather && (
             <span className="rain-pill" title={weather.title}>
               {weather.label}
@@ -75,6 +102,20 @@ export default function App() {
           {trainAlert.message && ` — ${trainAlert.message}`}
         </div>
       )}
+      {alerts.fired && (
+        <div className="bus-alert-banner" role="alert">
+          <span>🔔 {alerts.fired}</span>
+          <button onClick={alerts.dismiss} aria-label="Dismiss alert">
+            ✕
+          </button>
+        </div>
+      )}
+      {lightning && (
+        <div className="traffic-banner" role="status">
+          ⚡ Lightning within {Math.max(1, Math.round(lightning.nearestKm))} km — wait under
+          shelter, the walk to the stops is exposed
+        </div>
+      )}
       {incidents && incidents.length > 0 && (
         <div
           className="traffic-banner"
@@ -87,13 +128,19 @@ export default function App() {
       )}
       <main className="app-main">
         {tab === "home" && (
-          <HomeScreen onSelectService={showServiceDestinations} umbrella={!!weather} />
+          <AlertsContext.Provider value={alerts}>
+            <HomeScreen
+              onSelectService={showServiceDestinations}
+              umbrella={!!weather}
+              outlook={outlook}
+            />
+          </AlertsContext.Provider>
         )}
         {tab === "return" && <GoingHomeScreen />}
         {tab === "destinations" && (
           <DestinationsScreen focusServiceNo={focusServiceNo} umbrella={!!weather} />
         )}
-        {tab === "around" && <AroundScreen />}
+        {tab === "around" && <AroundScreen air={air} />}
       </main>
       <nav className="tab-bar" aria-label="Main">
         <button

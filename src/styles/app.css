@@ -811,3 +811,83 @@ body {
     transform: rotate(360deg);
   }
 }
+
+/* Haze, umbrella outlook, crowding hints and arrival alerts */
+.haze-pill {
+  background: rgba(120, 53, 15, 0.75);
+}
+
+.outlook-line {
+  font-size: 0.8rem;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 0.6rem;
+  padding: 0.45rem 0.7rem;
+  margin-bottom: 0.6rem;
+}
+
+.crowd-hint {
+  color: var(--sda);
+}
+
+.option-crowd {
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.alert-chip {
+  font: inherit;
+  color: var(--text-dim);
+  background: none;
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  padding: 0.3rem 0.6rem;
+  margin: -0.2rem 0;
+  cursor: pointer;
+}
+
+.alert-chip.is-armed {
+  color: var(--bg);
+  background: var(--accent-bright);
+  border-color: var(--accent-bright);
+}
+
+.bus-alert-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: var(--accent);
+  color: #f8fafc;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0.6rem 1rem;
+}
+
+.bus-alert-banner span {
+  flex: 1;
+}
+
+.bus-alert-banner button {
+  background: rgba(11, 18, 32, 0.35);
+  border: none;
+  color: inherit;
+  border-radius: 999px;
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  cursor: pointer;
+}
+
+/* Two pills (haze + weather) can show at once: keep them on one line and let
+   the estate name give way first. */
+.rain-pill,
+.app-header h1 {
+  white-space: nowrap;
+}
+
+.app-sub {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

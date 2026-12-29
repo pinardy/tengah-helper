@@ -1,5 +1,6 @@
 import type { BusArrivalResponse } from "../../shared/lta-types";
 import { NEARBY_STOPS } from "../config/stops";
+import { alertLeadMins, useAlerts } from "../hooks/useArrivalAlerts";
 import { ServiceRow } from "./ServiceRow";
 
 interface Props {
@@ -19,6 +20,7 @@ export function PinnedCard({
   onToggle,
   onSelectService,
 }: Props) {
+  const alerts = useAlerts();
   if (favouriteKeys.length === 0) return null;
 
   return (
@@ -62,8 +64,20 @@ export function PinnedCard({
             showLastBus
             stopLabel={stop.name}
             umbrella={umbrella}
+            alert={
+              alerts
+                ? {
+                    armed: alerts.isArmed(stopCode, serviceNo),
+                    leadMins: alertLeadMins(stop.walkMins),
+                    onToggle: () => alerts.toggle(stopCode, serviceNo),
+                  }
+                : undefined
+            }
             isFavourite
-            onToggleFavourite={() => onToggle(stopCode, serviceNo)}
+            onToggleFavourite={() => {
+              alerts?.disarm(stopCode, serviceNo);
+              onToggle(stopCode, serviceNo);
+            }}
             onSelectService={onSelectService}
           />
         );
