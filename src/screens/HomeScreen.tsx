@@ -14,9 +14,11 @@ interface Props {
   onSelectService: (serviceNo: string) => void;
   /** Rain now / rain likely — leave hints show ☔ instead of 🚶. */
   umbrella?: boolean;
+  /** Next wet spell from the 24-hour forecast, e.g. "Showers this afternoon (12pm–6pm)". */
+  outlook?: string | null;
 }
 
-export function HomeScreen({ onSelectService, umbrella }: Props) {
+export function HomeScreen({ onSelectService, umbrella, outlook }: Props) {
   const stopCodes = useMemo(() => NEARBY_STOPS.map((s) => s.code), []);
   const { data, lastUpdated, isFetching, error, refresh } = useBusArrivals(stopCodes);
   const { keys, toggle, isFavourite } = useFavourites();
@@ -41,6 +43,11 @@ export function HomeScreen({ onSelectService, umbrella }: Props) {
         error={error}
         onRefresh={() => void refresh()}
       />
+      {outlook && (
+        <p className="outlook-line" role="status">
+          ☔ Bring an umbrella — {outlook}
+        </p>
+      )}
       <label className="home-stop-picker">
         <span>📍 Your stop</span>
         <select value={homeStop} onChange={(e) => selectHomeStop(e.target.value)}>

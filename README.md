@@ -60,6 +60,22 @@ variable if the Cloudflare project uses a different URL.
   `src/config/estateInfo.ts` — static facts from LTA's Parc Meadow travel
   guide; update the dates as the estate and the Jurong Region Line progress.
 
+## Weather, haze and alerts
+
+- **Haze**: a 😷 pill appears in the header when the west region's 24-hour PSI
+  is above 100 or 1-hour PM2.5 is above 55; the Around tab always shows both
+  readings (NEA via data.gov.sg, thresholds in `src/hooks/useAirQuality.ts`).
+- **Umbrella outlook**: the Nearby tab shows the next wet spell for the west
+  from NEA's 24-hour forecast.
+- **Lightning**: a ⚡ pill and banner show when NEA records strikes within
+  8 km of home in the last 20 minutes.
+- **Crowding hints**: when the next bus you can catch is crowded and a roomier
+  one is within 15 minutes, rows say so (e.g. "👥 crowded · seats in 9m").
+- **Arrival alerts**: pin a bus, then tap "🔕 alert me" to get a one-shot
+  buzz, sound and notification when it's time to leave (walk time + 2 min).
+  Alerts only run while the app is open — the screen is kept awake while one
+  is armed — and iOS Safari has no vibration.
+
 ## Notes
 
 - Arrival data is never cached by the service worker (stale timings are worse

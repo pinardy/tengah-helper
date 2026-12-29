@@ -1,5 +1,6 @@
 import { AMENITIES } from "../config/amenities";
 import { ESTATE_INFO } from "../config/estateInfo";
+import { pm25Band, type AirQuality } from "../hooks/useAirQuality";
 import { useCarparks } from "../hooks/useCarparks";
 import { useDengue } from "../hooks/useDengue";
 
@@ -19,13 +20,55 @@ function formatDistance(m: number): string {
   return m < 1000 ? `${m} m` : `${(m / 1000).toFixed(1)} km`;
 }
 
-export function AroundScreen() {
+const AIR_BADGE: Record<AirQuality["level"], string> = {
+  good: "load-sea",
+  moderate: "load-sea",
+  unhealthy: "load-sda",
+  "very-unhealthy": "load-lsd",
+  hazardous: "load-lsd",
+};
+
+export function AroundScreen({ air }: { air: AirQuality | null }) {
   const carparks = useCarparks();
   const dengue = useDengue();
   const hasLiveParking = carparks?.some((c) => c.available !== null);
 
   return (
     <div className="pull-container">
+      {air && (
+        <section className="card">
+          <header className="card-header">
+            <h2>🌫️ Air quality</h2>
+            <span className="card-sub">west region · NEA</span>
+          </header>
+          <div className="service-row">
+            <span className="service-label">
+              <span className="amenity-details">
+                <span className="amenity-name">24-hour PSI · {air.label}</span>
+                <span className="amenity-note">{air.advice}</span>
+              </span>
+            </span>
+            <span className="service-badges">
+              <span className={`badge ${AIR_BADGE[air.level]}`}>{air.psi}</span>
+            </span>
+          </div>
+          {air.pm25 !== null && (
+            <div className="service-row">
+              <span className="service-label">
+                <span className="amenity-details">
+                  <span className="amenity-name">1-hour PM2.5 · {pm25Band(air.pm25)}</span>
+                  <span className="amenity-note">µg/m³ — the faster-moving haze reading</span>
+                </span>
+              </span>
+              <span className="service-badges">
+                <span className={`badge ${air.pm25 > 150 ? "load-lsd" : air.pm25 > 55 ? "load-sda" : "load-sea"}`}>
+                  {air.pm25}
+                </span>
+              </span>
+            </div>
+          )}
+        </section>
+      )}
       <section className="card">
         <header className="card-header">
           <h2>🦟 Dengue clusters</h2>

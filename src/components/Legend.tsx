@@ -68,6 +68,14 @@ export function Legend() {
           <span aria-hidden="true">🚶 🌙 ★</span>
           <span>When to leave · last bus (after 9pm) · pin to top</span>
         </li>
+        <li>
+          <span aria-hidden="true">👥 💺</span>
+          <span>Next bus is crowded, but a roomier one is close behind</span>
+        </li>
+        <li>
+          <span aria-hidden="true">🔔</span>
+          <span>On a pinned bus: buzz when it's time to leave (keep the app open)</span>
+        </li>
       </ul>
     </details>
   );

@@ -5,6 +5,7 @@ import {
   lastBusInfoFrom,
   type LastBusTimes,
 } from "../config/lastBus";
+import { crowdHint } from "../lib/crowding";
 import { leaveInMins, minutesUntil } from "../lib/time";
 import { ArrivalBadge } from "./ArrivalBadge";
 import { ServiceNo } from "./ServiceNo";
@@ -26,6 +27,8 @@ interface Props {
   extraHint?: string | null;
   /** Rain now / rain likely — prefixes the leave hint with ☔. */
   umbrella?: boolean;
+  /** One-shot "time to leave" alert toggle for this row. */
+  alert?: { armed: boolean; leadMins: number; onToggle: () => void };
   isFavourite?: boolean;
   onToggleFavourite?: () => void;
   onSelectService?: (serviceNo: string) => void;
@@ -58,10 +61,12 @@ export function ServiceRow({
   stopLabel,
   extraHint,
   umbrella,
+  alert,
   isFavourite,
   onToggleFavourite,
   onSelectService,
 }: Props) {
+  const crowd = crowdHint([service.NextBus, service.NextBus2, service.NextBus3], now, walkMins);
   const hint = walkMins != null ? leaveHint(service, now, walkMins) : null;
   const lastBus = !isLateEvening(now)
     ? null
@@ -88,7 +93,7 @@ export function ServiceRow({
             <ServiceNo serviceNo={service.ServiceNo} onSelectService={onSelectService} />
             {stopLabel && <span className="pinned-stop">{stopLabel}</span>}
           </span>
-          {(hint || lastBus || extraHint) && (
+          {(hint || lastBus || extraHint || crowd || alert) && (
             <span className="row-hints">
               {hint && (
                 <span className="leave-hint">
@@ -96,10 +101,21 @@ export function ServiceRow({
                 </span>
               )}
               {extraHint && <span className="extra-hint">{extraHint}</span>}
+              {crowd && <span className="crowd-hint">{crowd}</span>}
               {lastBus && (
                 <span className={`last-bus ${lastBus.ended ? "is-gone" : lastBus.soon ? "is-soon" : ""}`}>
                   🌙 {lastBus.ended ? "last bus gone" : `last ${lastBus.time}`}
                 </span>
+              )}
+              {alert && (
+                <button
+                  className={`alert-chip ${alert.armed ? "is-armed" : ""}`}
+                  onClick={alert.onToggle}
+                  aria-pressed={alert.armed}
+                  title={`Buzz when a bus is ${alert.leadMins} min away — time to leave. Works while the app is open.`}
+                >
+                  {alert.armed ? `🔔 alert on · ${alert.leadMins} min` : "🔕 alert me"}
+                </button>
               )}
             </span>
           )}
